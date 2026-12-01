@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aura Beauty Studio | Sistema de Reservas en Línea</title>
+  <style>
+    :root {
+      --bg: #faf7f5;
+      --surface: #ffffff;
+      --primary: #8a4f5e;
+      --primary-dark: #6c3b48;
+      --accent: #d4a373;
+      --text: #2b2628;
+      --muted: #6e6367;
+      --border: #e6dce0;
+      --success-bg: #eaf6ee;
+      --success-text: #1f6b3b;
+      --error-bg: #fdecec;
+      --error-text: #9e2a2b;
+      --warn-bg: #fff8e6;
+      --warn-text: #8a5a00;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      padding: 1.4rem 2rem;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .brand h1 {
+      font-size: 1.55rem;
+      letter-spacing: 0.4px;
+    }
+
+    .brand p {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+
+    nav {
+      display: flex;
+      gap: 0.6rem;
+    }
+
+    .tab-btn {
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 0.55rem 1.05rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+
+    .tab-btn:hover, .tab-btn.active {
+      background: #fff;
+      color: var(--primary-dark);
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 1.8rem auto;
+      padding: 0 1.2rem;
+    }
+
+    .section-panel {
+      display: none;
+    }
+
+    .section-panel.active {
+      display: block;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 860px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 8px rgba(43,38,40,0.04);
+    }
+
+    .card h2 {
+      color: var(--primary-dark);
+      font-size: 1.25rem;
+      margin-bottom: 0.35rem;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.5rem;
+    }
+
+    .card-desc {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .service-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      background: #fffdfb;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .service-item:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+    }
+
+    .service-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--primary);
+      background: #f5ebee;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      margin-bottom: 0.4rem;
+      width: fit-content;
+    }
+
+    .service-item h3 {
+      font-size: 1.05rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .service-item p {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .service-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--primary-dark);
+      border-top: 1px dashed var(--border);
+      padding-top: 0.55rem;
+    }
+
+    .btn-select-srv {
+      margin-top: 0.65rem;
+      width: 100%;
+      padding: 0.48rem;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.86rem;
+    }
+
+    .btn-select-srv:hover {
+      background: var(--primary-dark);
+    }
+
+    .form-group {
+      margin-bottom: 0.95rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.9rem;
+    }
+
+    @media (max-width: 540px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.88rem;
+      margin-bottom: 0.3rem;
+      color: var(--text);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid #cfc3c8;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(138, 79, 94, 0.14);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 0.75rem 1.3rem;
+      border-radius: 6px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .alert {
+      padding: 0.85rem 1rem;
+      border-radius: 6px;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      display: none;
+    }
+
+    .alert.show {
+      display: block;
+    }
+
+    .alert.error {
+      background: var(--error-bg);
+      color: var(--error-text);
+      border-left: 4px solid var(--error-text);
+    }
+
+    .alert.success {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border-left: 4px solid var(--success-text);
+    }
+
+    .summary-box {
+      background: #faf6f7;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .summary-box h3 {
+      font-size: 1rem;
+      color: var(--primary-dark);
+      margin-bottom: 0.5rem;
+    }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      padding: 0.25rem 0;
+      border-bottom: 1px dotted #dfd3d7;
+    }
+
+    .summary-line:last-child {
+      border-bottom: none;
+      font-weight: 700;
+      color: var(--primary-dark);
+      padding-top: 0.45rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .toolbar input, .toolbar select {
+      max-width: 260px;
+    }
+
+    .booking-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .booking-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.2rem;
+      background: #fff;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .booking-info h4 {
+      font-size: 1.02rem;
+      color: var(--primary-dark);
+    }
+
+    .booking-info p {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .badge.confirmada {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .badge.cancelada {
+      background: var(--error-bg);
+      color: var(--error-text);
+    }
+
+    .booking-actions {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .btn-sm {
+      padding: 0.4rem 0.75rem;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .btn-sm.danger {
+      color: var(--error-text);
+      border-color: #f1c0c0;
+    }
+
+    .btn-sm.danger:hover {
+      background: var(--error-bg);
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.84rem;
+      padding: 1.8rem 1rem;
+      border-top: 1px solid var(--border);
+      margin-top: 2.5rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>Aura Beauty Studio</h1>
+        <p>Sistema de Reservas y Gestión de Citas en Línea</p>
+      </div>
+      <nav aria-label="Navegación principal">
+        <button class="tab-btn active" data-tab="catalogo">1. Catálogo de Servicios</button>
+        <button class="tab-btn" data-tab="reservar">2. Agendar Cita</button>
+        <button class="tab-btn" data-tab="mis-citas">3. Consultar Reservas (<span id="count-badge">0</span>)</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- MÓDULO 1: CATÁLOGO -->
+    <section id="catalogo" class="section-panel active">
+      <div class="card">
+        <h2>Catálogo de Servicios del Salón</h2>
+        <p class="card-desc">Seleccione el servicio deseado para iniciar la reserva en línea con disponibilidad de especialistas.</p>
+        <div class="services-grid" id="services-container"></div>
+      </div>
+    </section>
+
+    <!-- MÓDULO 2: AGENDAR CITA -->
+    <section id="reservar" class="section-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Formulario de Reserva de Cita</h2>
+          <p class="card-desc">Complete todos los campos obligatorios para validar disponibilidad y confirmar su turno.</p>
+
+          <div id="form-alert" class="alert" role="alert"></div>
+
+          <form id="booking-form" novalidate>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="client-name">Nombre completo del cliente *</label>
+                <input type="text" id="client-name" placeholder="Ej. Laura Martínez" required />
+              </div>
+              <div class="form-group">
+                <label for="client-phone">Teléfono de contacto *</label>
+                <input type="tel" id="client-phone" placeholder="Ej. 3104567890" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="client-email">Correo electrónico *</label>
+              <input type="email" id="client-email" placeholder="cliente@correo.com" required />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="service-select">Servicio requerido *</label>
+                <select id="service-select" required></select>
+              </div>
+              <div class="form-group">
+                <label for="stylist-select">Especialista / Estilista *</label>
+                <select id="stylist-select" required>
+                  <option value="">-- Seleccione especialista --</option>
+                  <option value="Camila Rodríguez (Estilista Senior)">Camila Rodríguez (Estilista Senior)</option>
+                  <option value="Valeria Gómez (Colorista)">Valeria Gómez (Colorista)</option>
+                  <option value="Sofía Herrera (Especialista en Uñas)">Sofía Herrera (Especialista en Uñas)</option>
+                  <option value="Natalia Castro (Esteticista Facial)">Natalia Castro (Esteticista Facial)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="booking-date">Fecha de la cita *</label>
+                <input type="date" id="booking-date" required />
+              </div>
+              <div class="form-group">
+                <label for="booking-time">Franja horaria *</label>
+                <select id="booking-time" required>
+                  <option value="">-- Seleccione hora --</option>
+                  <option value="09:00">09:00 AM</option>
+                  <option value="10:30">10:30 AM</option>
+                  <option value="12:00">12:00 PM</option>
+                  <option value="14:00">02:00 PM</option>
+                  <option value="15:30">03:30 PM</option>
+                  <option value="17:00">05:00 PM</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="booking-notes">Observaciones adicionales (opcional)</label>
+              <textarea id="booking-notes" rows="2" placeholder="Alergias, preferencias de estilo o indicaciones especiales..."></textarea>
+            </div>
+
+            <button type="submit" class="btn-primary">Confirmar Reserva</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Resumen de la Solicitud</h2>
+          <p class="card-desc">Verificación previa de los datos seleccionados antes de registrar la cita.</p>
+          <div class="summary-box">
+            <h3>Detalle del Servicio</h3>
+            <div class="summary-line"><span>Servicio:</span><span id="sum-service">Por seleccionar</span></div>
+            <div class="summary-line"><span>Duración estimada:</span><span id="sum-duration">--</span></div>
+            <div class="summary-line"><span>Especialista:</span><span id="sum-stylist">Por seleccionar</span></div>
+            <div class="summary-line"><span>Fecha y hora:</span><span id="sum-datetime">Por definir</span></div>
+            <div class="summary-line"><span>Total estimado:</span><span id="sum-price">$0 COP</span></div>
+          </div>
+          <p style="font-size:0.86rem; color:var(--muted);">
+            <strong>Política de validación:</strong> El sistema verifica automáticamente que no existan cruces de horario para el mismo especialista en la fecha y hora elegidas.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÓDULO 3: CONSULTA Y GESTIÓN DE RESERVAS -->
+    <section id="mis-citas" class="section-panel">
+      <div class="card">
+        <h2>Consulta y Administración de Reservas</h2>
+        <p class="card-desc">Historial de citas registradas, búsqueda por cliente o código y gestión de cancelaciones.</p>
+
+        <div id="list-alert" class="alert" role="alert"></div>
+
+        <div class="toolbar">
+          <input type="text" id="search-input" placeholder="Buscar por cliente, código o servicio..." />
+          <select id="status-filter">
+            <option value="TODAS">Todos los estados</option>
+            <option value="Confirmada">Confirmadas</option>
+            <option value="Cancelada">Canceladas</option>
+          </select>
+        </div>
+
+        <div id="bookings-container" class="booking-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Prototipo Funcional — Sistema de Reservas en Línea para Salón de Belleza | Ingeniería de Sistemas — UNIMINUTO
+  </footer>
+
+  <script>
+    const SERVICES = [
+      { id: 'SRV-01', category: 'Cabello', name: 'Corte y Estilizado Profesional', duration: '45 min', price: 45000, desc: 'Diagnóstico capilar, lavado hidratante, corte personalizado y secado.' },
+      { id: 'SRV-02', category: 'Color', name: 'Balayage e Iluminación', duration: '180 min', price: 220000, desc: 'Técnica de aclaración degradada con protección de fibra y matización.' },
+      { id: 'SRV-03', category: 'Uñas', name: 'Manicure Semipermanente + Nail Art', duration: '60 min', price: 55000, desc: 'Limpieza profunda, exfoliación, esmaltado semipermanente y diseño.' },
+      { id: 'SRV-04', category: 'Spa', name: 'Pedicure Spa Hidratante', duration: '60 min', price: 50000, desc: 'Hidromasaje, retiro de durezas, mascarilla nutritiva y esmaltado.' },
+      { id: 'SRV-05', category: 'Tratamiento', name: 'Terapia Capilar Nutritiva', duration: '75 min', price: 85000, desc: 'Reconstrucción profunda con aminoácidos y sellado térmico.' },
+      { id: 'SRV-06', category: 'Rostro', name: 'Diseño de Cejas y Laminado', duration: '50 min', price: 60000, desc: 'Visagismo personalizado, depilación con hilo y fijación nutritiva.' }
+    ];
+
+    const STORAGE_KEY = 'aura_salon_bookings_v1';
+
+    function loadBookings() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try { return JSON.parse(raw); } catch (e) { return []; }
+      }
+      const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+      const initial = [
+        {
+          code: 'RES-1041',
+          clientName: 'Laura Gómez',
+          clientPhone: '3124890012',
+          clientEmail: 'laura.gomez@ejemplo.com',
+          serviceId: 'SRV-03',
+          serviceName: 'Manicure Semipermanente + Nail Art',
+          price: 55000,
+          stylist: 'Sofía Herrera (Especialista en Uñas)',
+          date: tomorrow,
+          time: '10:30',
+          notes: 'Diseño francés clásico',
+          status: 'Confirmada'
+        }
+      ];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+      return initial;
+    }
+
+    function saveBookings(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      updateBadgeCount();
+    }
+
+    function formatCOP(num) {
+      return '$' + num.toLocaleString('es-CO') + ' COP';
+    }
+
+    // Tabs navigation
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const panels = document.querySelectorAll('.section-panel');
+
+    function activateTab(tabId) {
+      tabButtons.forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      panels.forEach(p => p.classList.toggle('active', p.id === tabId));
+      if (tabId === 'mis-citas') renderBookings();
+    }
+
+    tabButtons.forEach(btn => {
+      btn.addEventListener('click', () => activateTab(btn.dataset.tab));
+    });
+
+    // Render catalog
+    const servicesContainer = document.getElementById('services-container');
+    const serviceSelect = document.getElementById('service-select');
+
+    function initServices() {
+      serviceSelect.innerHTML = '<option value="">-- Seleccione un servicio --</option>';
+      SERVICES.forEach(srv => {
+        const card = document.createElement('div');
+        card.className = 'service-item';
+        card.innerHTML = `
+          <div>
+            <span class="service-tag">${srv.category}</span>
+            <h3>${srv.name}</h3>
+            <p>${srv.desc}</p>
+          </div>
+          <div>
+            <div class="service-meta">
+              <span>${srv.duration}</span>
+              <span>${formatCOP(srv.price)}</span>
+            </div>
+            <button type="button" class="btn-select-srv" data-id="${srv.id}">Reservar este servicio</button>
+          </div>
+        `;
+        servicesContainer.appendChild(card);
+
+        const opt = document.createElement('option');
+        opt.value = srv.id;
+        opt.textContent = `${srv.name} (${formatCOP(srv.price)})`;
+        serviceSelect.appendChild(opt);
+      });
+
+      document.querySelectorAll('.btn-select-srv').forEach(btn => {
+        btn.addEventListener('click', () => {
+          serviceSelect.value = btn.dataset.id;
+          updateSummary();
+          activateTab('reservar');
+        });
+      });
+    }
+
+    // Live summary update
+    const stylistSelect = document.getElementById('stylist-select');
+    const dateInput = document.getElementById('booking-date');
+    const timeSelect = document.getElementById('booking-time');
+
+    const todayStr = new Date().toISOString().split('T')[0];
+    dateInput.setAttribute('min', todayStr);
+
+    function updateSummary() {
+      const srv = SERVICES.find(s => s.id === serviceSelect.value);
+      document.getElementById('sum-service').textContent = srv ? srv.name : 'Por seleccionar';
+      document.getElementById('sum-duration').textContent = srv ? srv.duration : '--';
+      document.getElementById('sum-price').textContent = srv ? formatCOP(srv.price) : '$0 COP';
+      document.getElementById('sum-stylist').textContent = stylistSelect.value || 'Por seleccionar';
+      const dt = (dateInput.value && timeSelect.value) ? `${dateInput.value} a las ${timeSelect.value}` : 'Por definir';
+      document.getElementById('sum-datetime').textContent = dt;
+    }
+
+    [serviceSelect, stylistSelect, dateInput, timeSelect].forEach(el => {
+      el.addEventListener('change', updateSummary);
+    });
+
+    // Form validation & submission
+    const form = document.getElementById('booking-form');
+    const formAlert = document.getElementById('form-alert');
+
+    function showAlert(el, type, msg) {
+      el.className = `alert ${type} show`;
+      el.textContent = msg;
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      formAlert.className = 'alert';
+
+      const clientName = document.getElementById('client-name').value.trim();
+      const clientPhone = document.getElementById('client-phone').value.trim();
+      const clientEmail = document.getElementById('client-email').value.trim();
+      const serviceId = serviceSelect.value;
+      const stylist = stylistSelect.value;
+      const date = dateInput.value;
+      const time = timeSelect.value;
+      const notes = document.getElementById('booking-notes').value.trim();
+
+      if (!clientName || clientName.length < 3) {
+        return showAlert(formAlert, 'error', 'Error de validación: ingrese el nombre completo del cliente (mínimo 3 caracteres).');
+      }
+      if (!/^[0-9]{7,15}$/.test(clientPhone)) {
+        return showAlert(formAlert, 'error', 'Error de validación: ingrese un número de teléfono válido (solo dígitos, entre 7 y 15 números).');
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clientEmail)) {
+        return showAlert(formAlert, 'error', 'Error de validación: ingrese un correo electrónico con formato válido.');
+      }
+      if (!serviceId || !stylist || !date || !time) {
+        return showAlert(formAlert, 'error', 'Error de validación: debe seleccionar servicio, especialista, fecha y franja horaria.');
+      }
+      if (date < todayStr) {
+        return showAlert(formAlert, 'error', 'Error de validación: no es posible agendar citas en fechas anteriores al día actual.');
+      }
+
+      const bookings = loadBookings();
+      const conflict = bookings.some(b =>
+        b.status === 'Confirmada' &&
+        b.stylist === stylist &&
+        b.date === date &&
+        b.time === time
+      );
+
+      if (conflict) {
+        return showAlert(formAlert, 'error', `Conflicto de agenda: ${stylist} ya tiene una cita confirmada el ${date} a las ${time}. Seleccione otro horario.`);
+      }
+
+      const srv = SERVICES.find(s => s.id === serviceId);
+      const code = 'RES-' + Math.floor(1000 + Math.random() * 9000);
+
+      bookings.unshift({
+        code,
+        clientName,
+        clientPhone,
+        clientEmail,
+        serviceId: srv.id,
+        serviceName: srv.name,
+        price: srv.price,
+        stylist,
+        date,
+        time,
+        notes: notes || 'Sin observaciones',
+        status: 'Confirmada'
+      });
+
+      saveBookings(bookings);
+      form.reset();
+      updateSummary();
+      showAlert(formAlert, 'success', `Reserva registrada exitosamente. Código de confirmación: ${code} para ${clientName} el ${date} a las ${time}.`);
+    });
+
+    // Render and filter bookings
+    const bookingsContainer = document.getElementById('bookings-container');
+    const searchInput = document.getElementById('search-input');
+    const statusFilter = document.getElementById('status-filter');
+    const listAlert = document.getElementById('list-alert');
+
+    function updateBadgeCount() {
+      const activeCount = loadBookings().filter(b => b.status === 'Confirmada').length;
+      document.getElementById('count-badge').textContent = activeCount;
+    }
+
+    function renderBookings() {
+      const query = searchInput.value.trim().toLowerCase();
+      const status = statusFilter.value;
+      const list = loadBookings().filter(b => {
+        const matchesStatus = status === 'TODAS' || b.status === status;
+        const matchesQuery = !query ||
+          b.clientName.toLowerCase().includes(query) ||
+          b.code.toLowerCase().includes(query) ||
+          b.serviceName.toLowerCase().includes(query);
+        return matchesStatus && matchesQuery;
+      });
+
+      bookingsContainer.innerHTML = '';
+      if (list.length === 0) {
+        bookingsContainer.innerHTML = '<p style="color:var(--muted); padding:1rem 0;">No se encontraron reservas con los criterios seleccionados.</p>';
+        return;
+      }
+
+      list.forEach(b => {
+        const item = document.createElement('div');
+        item.className = 'booking-card';
+        const badgeClass = b.status === 'Confirmada' ? 'confirmada' : 'cancelada';
+        item.innerHTML = `
+          <div class="booking-info">
+            <h4>${b.code} — ${b.serviceName} (${formatCOP(b.price)})</h4>
+            <p><strong>Cliente:</strong> ${b.clientName} | <strong>Tel:</strong> ${b.clientPhone} | <strong>Correo:</strong> ${b.clientEmail}</p>
+            <p><strong>Especialista:</strong> ${b.stylist} | <strong>Fecha y hora:</strong> ${b.date} · ${b.time}</p>
+            <p><strong>Notas:</strong> ${b.notes}</p>
+          </div>
+          <div class="booking-actions">
+            <span class="badge ${badgeClass}">${b.status}</span>
+            ${b.status === 'Confirmada' ? `<button class="btn-sm danger" data-cancel="${b.code}">Cancelar cita</button>` : ''}
+          </div>
+        `;
+        bookingsContainer.appendChild(item);
+      });
+
+      document.querySelectorAll('[data-cancel]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const code = btn.dataset.cancel;
+          const all = loadBookings();
+          const target = all.find(x => x.code === code);
+          if (target) {
+            target.status = 'Cancelada';
+            saveBookings(all);
+            renderBookings();
+            showAlert(listAlert, 'success', `La reserva ${code} fue cancelada y el horario quedó liberado.`);
+          }
+        });
+      });
+    }
+
+    searchInput.addEventListener('input', renderBookings);
+    statusFilter.addEventListener('change', renderBookings);
+
+    initServices();
+    updateBadgeCount();
+  </script>
+</body>
+</html>
